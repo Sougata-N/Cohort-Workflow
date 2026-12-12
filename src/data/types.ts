@@ -7,7 +7,7 @@ export interface Material {
   uom: Uom; criticality: 'VITAL' | 'ESSENTIAL' | 'DESIRABLE'; xyz_class: string; abc_class: string
   shutdown_material_flag: 'Y' | 'N'; insurance_spare_flag: 'Y' | 'N'; storage_location_id: string
   unit_cost_inr: number; available_qty: number; inventory_value_inr: number
-  has_stock: boolean; in_totals: boolean; last_issue_date: Nullable<string>; idle_days: Nullable<number>
+  has_stock: boolean; in_totals: boolean; material_created_date: Nullable<string>; last_issue_date: Nullable<string>; idle_days: Nullable<number>
   idle_band_rule: string; idle_band_flag: Nullable<string>; status_rule: string; inventory_status_flag: Nullable<string>
   status_reason: Nullable<string>; obsolete_since_date: Nullable<string>; fy_obsolete_since: Nullable<string>
   safety_stock_plant: Nullable<number>; reorder_point_plant: Nullable<number>; max_stock_plant: Nullable<number>
@@ -27,7 +27,7 @@ export interface OpenPo { po_number: string; po_item: number; pr_type: string; m
 export interface PurchaseReq {
   pr_number: string; pr_item: number; pr_type: string; shutdown_flag_by_type: string; material_id: string; uom: Uom
   request_date: string; approval_date: Nullable<string>; required_date: string; requested_qty: number; status: string
-  fiscal_year: string; fy_half: string; value_inr: number
+  fiscal_year: string; fy_half: string; value_inr: number; stock_plus_on_order_qty: Nullable<number>
 }
 export interface Shutdown { shutdown_id: string; planned_start_date: string; planned_end_date: string; status: string; materials: number; duration_days: number; fiscal_year: string }
 export interface Category { material_group: string; business_category: string; mapping_status: string; uom: Uom }

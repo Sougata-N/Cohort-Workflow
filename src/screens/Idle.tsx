@@ -9,6 +9,7 @@ import { FilterBar } from '../components/FilterBar'
 import { DataTable } from '../components/DataTable'
 import { Chart, axisStyle } from '../components/Chart'
 import { Opportunity } from '../components/Opportunity'
+import { HorizonBacktest } from '../components/HorizonBacktest'
 
 const HORIZONS = [{ m: 3, d: 90 }, { m: 6, d: 180 }, { m: 12, d: 365 }]
 
@@ -63,6 +64,7 @@ export default function Idle() {
           { key: 'q', header: 'Qty', num: true, value: (r) => r.available_qty, render: (r) => `${num(r.available_qty)} ${r.uom}` },
           { key: 'v', header: 'Value (INR)', num: true, value: (r) => r.inventory_value_inr, render: (r) => <span title={String(r.inventory_value_inr)}>{inr(r.inventory_value_inr)}</span> }]} />
       </Card>
+      <HorizonBacktest />
     </Page>
   )
 }

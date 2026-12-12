@@ -46,18 +46,18 @@ Bindings read only `public/data/` (loader `src/data/loader.ts`; selectors in `sr
 | 1 | 3 month-ends: open + GR - forecast, min 0; backtest | Visibility | Met (projection); backtest Not met | Open PO due used; GR history not netted; no stock-level backtest published |
 | 2 | Understock, critical shortage, overstock, DOH > 180 | Visibility, Overview | Met | |
 | 3 | SM / NM / obsolete value; obsolete conversion by FY* | Idle | Met | Value is today's stock value by obsolete-since FY |
-| 4 | Active to SM / NM in 3 / 6 / 12 months + risk | Idle | Met as a worst-case rule bound for materials already idle; likelihood and per-horizon backtest Not met | Needs T3 scoring output; no issue-frequency data to rank risk |
+| 4 | Active to SM / NM in 3 / 6 / 12 months + risk | Idle | Met: worst-case rule bound plus per-horizon backtest (3 / 6 / 12 months, origins to 31 Dec 2025, found / missed / false alarms, precision and recall for two fixed rules). Risk ranking by likelihood Not met | `src/data/horizonBacktest.ts`, `src/components/HorizonBacktest.tsx`. Rule-based, labelled Backtest; the label-file scoring needs T3 output |
 | 5 | PR date, qty to max with MOQ / multiple, Raise now, days overdue, shutdown, PR type | Reorder | Met | Rule in `reorderRules.ts`; tested |
-| 6 | H/M/L criticality score (material AND equipment) | | Not met | No equipment criticality in the data; material criticality shown instead |
+| 6 | H/M/L criticality score (material AND equipment) | Criticality score | Met (rule, weights assumed*) | Equipment criticality from `maintenance.json` (highest criticality among equipment whose orders list the material); `src/data/criticality.ts` |
 | 7 | Alerts with severity, owner, action, Rule / Prediction | Alerts | Met for 8 types | Predicted SM / NM and excess-on-order alerts not built |
-| 8 | MRP eligible vs manual (>= 9 of 12 months) | | Not met | Selector `mrpEligibility` is written but not shown: no monthly consumption view built |
+| 8 | MRP eligible vs manual (>= 9 of 12 months) | MRP eligibility | Met | Net consumption by month from `consumption_daily.json`; `src/screens/Mrp.tsx`, selector `mrpEligibility` |
 | 9 | ROP history; suggested ROP / SS vs current, flag > 10% | ROP history | Met | |
 | 10 | Duplicates in group by text, score, Needs review | Data quality | Met | Not scored against labels |
-| 11 | Savings: current vs advised quantity, PR count, 8% holding | | Not met | No T3 savings output; opportunity card shows 8% holding on opportunity only |
+| 11 | Savings: current vs advised quantity, PR count, 8% holding | Savings | Met as a rule: advised quantity = order up to max, MOQ, multiple | `src/data/savings.ts`; plant parameters as of 31 Dec 2025 applied to older PRs*; not realised savings |
 | 12 | Opportunity: excess + SM / NM / obsolete once, % vs 10%, editable target | Idle | Met; 3 / 6 / 12 month release Not met | No disposal schedule in the data |
 | 13 | Budget vs actual CY2024, CY2025 by month / quarter / FYTD, category > group > type; PO, GR from plan_vs_actual; explain variances | Budget | Met | Warehouse and material N/A; variance causes not in data |
-| 14 | KPIs baseline / target / actual / status / period; history vs target | KPIs | Met for 1-5, 8, 9, 11-13; 6, 7, 10 Not met | Scoring output absent; KPI 1-4 filters by warehouse, type, group, criticality Not met: the monthly series has no such columns |
-| 15 | Now vs baseline: inventory, stock-outs, % PRs per advice, accuracy, WC, SM / NM / obsolete | | Not met | Needs the advice-adoption data; partial figures sit on KPIs and Overview |
+| 14 | KPIs baseline / target / actual / status / period; history vs target | KPIs | Met for 1-5, 8, 9, 11-13; KPI 1-4 by warehouse, type, group and criticality Met; 6, 7, 10 Not met | KPI 1-4 split rebuilt from `stock_monthly.json` + daily issues (reproduces the published series, tested). 6, 7, 10 need T3 scoring output, absent |
+| 15 | Now vs baseline: inventory, stock-outs, % PRs per advice, accuracy, WC, SM / NM / obsolete | Now vs baseline | Met; PRs per advice is rule advice, not adoption (no adoption data) | `src/screens/NowVsBaseline.tsx` |
 | 16 | Variable pay (illustrative), NOM slabs, SMI bands, quarter statement | KPIs | Simulated | Computed from the briefed rules; Oct-Dec 2025 is Not eligible (DOH and SMI rose) |
 | 17 | POC pred vs act vs 90%; label scoring of 3, 4, 10 | Milestones (cumulative) | Not met for scoring | Labels are outside the served folder by design; scoring needs T3 output |
 

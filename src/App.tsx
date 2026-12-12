@@ -22,6 +22,10 @@ const S = {
   Reports: lazy(() => import('./screens/Reports')),
   Quality: lazy(() => import('./screens/Quality')),
   Materials: lazy(() => import('./screens/Materials')),
+  Criticality: lazy(() => import('./screens/Criticality')),
+  Mrp: lazy(() => import('./screens/Mrp')),
+  Savings: lazy(() => import('./screens/Savings')),
+  Now: lazy(() => import('./screens/NowVsBaseline')),
 }
 
 export function App() {
@@ -47,6 +51,10 @@ export function App() {
             <Route path="reports" element={<S.Reports />} />
             <Route path="data" element={<S.Quality />} />
             <Route path="materials" element={<S.Materials />} />
+            <Route path="criticality" element={<S.Criticality />} />
+            <Route path="mrp" element={<S.Mrp />} />
+            <Route path="savings" element={<S.Savings />} />
+            <Route path="now-vs-baseline" element={<S.Now />} />
             <Route path="*" element={<S.Overview />} />
           </Route>
         </Routes>

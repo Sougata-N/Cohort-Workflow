@@ -12,6 +12,7 @@ const SCREENS: [string, RegExp][] = [
   ['/backtest', /Backtest and correction/], ['/requirements', /Requirement forecast/], ['/reorder', /Reorder and requisition workflow/], ['/rop', /ROP history and suggested ROP/],
   ['/alerts', /^Alerts$/], ['/notifications', /^Notifications$/], ['/budget', /Budget and plan vs actual/], ['/kpis', /^KPIs$/], ['/milestones', /^Milestones$/],
   ['/reports', /^Reports$/], ['/data', /Data quality/], ['/materials', /All materials/],
+  ['/criticality', /Criticality score/], ['/mrp', /MRP eligibility/], ['/savings', /Savings from advised quantities/], ['/now-vs-baseline', /Now vs baseline/],
 ]
 describe('every screen renders from the published data', () => {
   for (const [path, title] of SCREENS) {

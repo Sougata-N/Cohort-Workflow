@@ -9,6 +9,7 @@ import { FilterBar } from '../components/FilterBar'
 import { DataTable } from '../components/DataTable'
 import { Chart, axisStyle } from '../components/Chart'
 import { PayCard } from '../components/PayCard'
+import { KpiBreakdown } from '../components/KpiBreakdown'
 import { reduceKpi, nomDaysCut } from '../data/kpis'
 import { sumBy } from '../data/inventory'
 import { inr } from '../data/format'
@@ -45,6 +46,7 @@ export default function Kpis() {
         <div className="grid gap-4 md:grid-cols-2">
           {CHARTS.map((c) => <KpiChart key={c.code} {...c} rows={k.data!} />)}
         </div>
+        <KpiBreakdown />
         {pay && <PayCard input={pay} />}
         <Card title="Listed initiatives (netted out of KPI commentary)" tags={<Badge>Simulated data</Badge>}>
           <DataTable name="initiatives" rowKey={(r) => r.initiative_id + r.material_id + r.inventory_value_impact_inr} rows={ini.data!} cols={[
