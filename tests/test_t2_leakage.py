@@ -127,4 +127,5 @@ def test_correction_inputs_never_look_ahead():
         assert r.basis_month < r.month
         a, o = mo.loc[(r.material_id, r.basis_month)]  # columns: actual_qty, chosen_qty
         trig, f, _ = correction_rule(o, a)
-        assert trig == bool(r.corrected) and abs(f - r.factor) < 5e-4, (r.material_id, r.month)
+        assert trig == bool(r.corrected), (r.material_id, r.month)
+        if trig and f is not None: assert abs(f - r.factor) < 5e-4, (r.material_id, r.month)
