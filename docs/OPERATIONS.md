@@ -43,5 +43,12 @@ Redeploy: push to the branch, or Actions > Deploy dashboard to GitHub Pages > Ru
 - No user identity: the "acting as" role is a selector, not a login.
 
 ### Deploy attempt log (12 Dec 2026)
-Pages URL: **none live**. Deploy branch: `feature/s-4-t4-dashboard`. Workflow run status: **no run exists** (workflow not installed).
+Pages URL: **https://sougata-n.github.io/Cohort-Workflow/** (live; run https://github.com/Sougata-N/Cohort-Workflow/actions/runs/48975303534, success). Earlier note, superseded: none live. Deploy branch: `feature/s-4-t4-dashboard`. Workflow run status: **no run exists** (workflow not installed).
 Three routes to add `.github/workflows/pages.yml` were tried and all refused: the repository push (remote rejected: an OAuth App cannot create or update a workflow without the `workflow` scope), the GitHub contents API (404 for this token) and the Context Flow GitHub commit action (not connected to GitHub). The expected URL https://sougata-n.github.io/Cohort-Workflow/ returned 404, so it is unverified. Unblock: add the `workflow` scope to the token, or paste `docs/deploy/pages.yml.template` into `.github/workflows/pages.yml` in the GitHub web editor and set Settings > Pages > Source to GitHub Actions.
+
+
+### Branch-based Pages deploy (in use)
+1. Settings > Pages > Source: Deploy from a branch, `feature/s-4-t4-dashboard`, folder `/docs` (set through the API).
+2. Environment `github-pages` allows branches `main` and `feature/s-4-t4-dashboard`.
+3. Redeploy: `./scripts/publish_pages.sh`, commit `docs/index.html docs/404.html docs/assets docs/data`, push. GitHub's `pages build and deployment` run publishes it.
+4. The Actions-based workflow stays planned: it needs a token with the `workflow` scope.

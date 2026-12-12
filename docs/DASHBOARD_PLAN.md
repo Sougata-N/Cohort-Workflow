@@ -76,7 +76,7 @@ Bindings read only `public/data/` (loader `src/data/loader.ts`; selectors in `sr
 | Flag pipeline-covered below-ROP | Visibility, Reorder | Met | |
 | Shade shutdowns; label backtests | Charts; Tag component | Met | |
 | docs/OPERATIONS.md, DASHBOARD_PLAN.md, REPORT.md | docs/ | Met | |
-| GitHub Pages deploy from the dashboard branch with Actions | `.github/workflows/pages.yml` | Not met | The token lacks the `workflow` scope, so the workflow could not be pushed; template at `docs/deploy/pages.yml.template`. Pages was not enabled and there is no live URL |
+| GitHub Pages deploy from the dashboard branch with Actions | `.github/workflows/pages.yml` | Met (branch-based) | Live at https://sougata-n.github.io/Cohort-Workflow/, run https://github.com/Sougata-N/Cohort-Workflow/actions/runs/48975303534. The custom Actions workflow is not installed (token lacks `workflow` scope); GitHub's built-in Pages build deploys `/docs` on each push. Template kept at `docs/deploy/pages.yml.template` |
 | No password / login / access control | App | Met | None built; all screens open by URL |
 | Server features simulated, limits reported | Reorder, Notifications, Reports | Simulated | Limits in OPERATIONS.md |
 
