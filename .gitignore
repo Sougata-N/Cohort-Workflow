@@ -13,3 +13,7 @@ __pycache__/
 /pytest_jsonreport
 /pytest_metadata
 /.pylibs/
+node_modules/
+dist/
+shots/
+*.tsbuildinfo
