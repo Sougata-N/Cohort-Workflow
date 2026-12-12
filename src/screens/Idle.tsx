@@ -47,11 +47,11 @@ export default function Idle() {
             <Note>Value is today's stock value of materials by the fiscal year in which they became obsolete (over 365 days since last issue*). Month-end history by year is not published, so this is not the value on the day of conversion.</Note></>}
         </Card>
         <Card title="Active materials that would turn SM / NM" tags={<><Tag kind="Rule" /><Badge>Projection, not backtested</Badge></>}>
-          <DataTable name="active-to-idle-risk" rowKey={(r) => r.m.material_id} rows={risk.filter((r) => r.cells.some((c) => c !== 'Active'))} cols={[
+          <DataTable name="active-to-idle-risk" rowKey={(r) => r.m.material_id} rows={risk.filter((r) => r.idle > 0 && r.cells.some((c) => c !== 'Active'))} empty="No active material has gone without an issue" cols={[
             { key: 'id', header: 'Material', value: (r) => r.m.material_id }, { key: 'i', header: 'Idle days', num: true, value: (r) => r.idle },
             ...HORIZONS.map((h, i) => ({ key: `h${h.m}`, header: `+${h.m} mo`, value: (r: (typeof risk)[0]) => r.cells[i], render: (r: (typeof risk)[0]) => <Badge tone={r.cells[i] === 'NM' ? 'warning' : r.cells[i] === 'SM' ? 'info' : 'success'}>{r.cells[i]}</Badge> })),
             { key: 'v', header: 'Value (INR)', num: true, value: (r) => r.m.inventory_value_inr, render: (r) => <span title={String(r.m.inventory_value_inr)}>{inr(r.m.inventory_value_inr)}</span> }]} />
-          <Note>If nothing is issued: {HORIZONS.map((h, i) => `${atRisk(i).length} material(s) in ${h.m} months`).join(', ')}. Rule projection from days since last issue; the per-horizon backtest to 31 Dec 2025 is not built (see Plan).</Note>
+          <Note>Lists active materials already without an issue (idle days above 0). Worst case, if no material were issued again, all {risk.length} active materials would turn slow or non moving within 6 months ({HORIZONS.map((h, i) => `${atRisk(i).length} in ${h.m} mo`).join(', ')}); that is a bound, not a prediction. Rule projection from days since last issue; the per-horizon backtest to 31 Dec 2025 is not built (see Plan).</Note>
         </Card>
       </Grid>
       <Card title="Slow moving, non moving and obsolete materials" tags={<Tag kind="Rule" />}>

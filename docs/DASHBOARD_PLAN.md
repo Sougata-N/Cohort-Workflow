@@ -46,7 +46,7 @@ Bindings read only `public/data/` (loader `src/data/loader.ts`; selectors in `sr
 | 1 | 3 month-ends: open + GR - forecast, min 0; backtest | Visibility | Met (projection); backtest Not met | Open PO due used; GR history not netted; no stock-level backtest published |
 | 2 | Understock, critical shortage, overstock, DOH > 180 | Visibility, Overview | Met | |
 | 3 | SM / NM / obsolete value; obsolete conversion by FY* | Idle | Met | Value is today's stock value by obsolete-since FY |
-| 4 | Active to SM / NM in 3 / 6 / 12 months + risk | Idle | Met (rule projection); per-horizon backtest Not met | Needs T3 scoring output |
+| 4 | Active to SM / NM in 3 / 6 / 12 months + risk | Idle | Met as a worst-case rule bound for materials already idle; likelihood and per-horizon backtest Not met | Needs T3 scoring output; no issue-frequency data to rank risk |
 | 5 | PR date, qty to max with MOQ / multiple, Raise now, days overdue, shutdown, PR type | Reorder | Met | Rule in `reorderRules.ts`; tested |
 | 6 | H/M/L criticality score (material AND equipment) | | Not met | No equipment criticality in the data; material criticality shown instead |
 | 7 | Alerts with severity, owner, action, Rule / Prediction | Alerts | Met for 8 types | Predicted SM / NM and excess-on-order alerts not built |
