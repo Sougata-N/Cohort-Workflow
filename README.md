@@ -20,3 +20,9 @@ Refresh plan: 06:00 IST daily* (not scheduled in this workspace; see manifest.js
 
 ## CI
 The validation workflow is kept at `docs/ci/ci.workflow.yml.txt` because the connected GitHub token has no `workflow` scope and cannot push `.github/workflows/`. To enable it, copy it to `.github/workflows/ci.yml` with a token that has that scope.
+
+## Tests (T1 QA)
+```
+pip install -r requirements-dev.txt
+python3 -m pytest -q tests     # plant/type filter, reconciliation, netting + zero fill, idle bands, overstock, hygiene
+```

@@ -3,3 +3,13 @@ raw/
 data_archive/
 __pycache__/
 *.pyc
+.venv/
+/_pytest
+/pytest
+/pluggy
+/iniconfig
+/pygments
+/py.py
+/pytest_jsonreport
+/pytest_metadata
+/.pylibs/
