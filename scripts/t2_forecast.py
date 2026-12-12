@@ -44,6 +44,7 @@ cs = g[g.corrected]; rs["corrected_only"] = dict(rows=len(cs), wape_original=wap
 # ---- 2026 future series: chosen method per type
 F = fcst(); F["material_id"] = F.series_id.str.split("|").str[0]
 F = F.rename(columns={"net_consumption_forecast": "model"})
+F["model"] = F["model"].clip(lower=0)  # a consumption forecast cannot be negative (the log1p back-transform can dip below 0)
 hist = train().pivot(index="ds", columns="series_id", values="net_consumption")
 y25 = hist[hist.index.year == 2025]
 def sn(s, ds):  # seasonal naive: same day last year (2025 actual by day-of-year)
