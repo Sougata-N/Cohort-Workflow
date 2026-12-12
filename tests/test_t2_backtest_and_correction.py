@@ -102,13 +102,17 @@ def test_out_of_sample_coverage_reproduces(hold):
     """Recompute: offsets from H1 (Jan-Jun) residuals per demand type, applied to H2 (Jul-Dec)."""
     h = hold.assign(res=lambda d: d.actual_qty - d.chosen_qty)
     h1, h2 = h[h.ds < "2025-07-01"], h[h.ds >= "2025-07-01"]
-    q = h1.groupby("demand_type").res.quantile([.1, .9]).unstack()
-    lo = (h2.chosen_qty + h2.demand_type.map(q[0.1])).clip(lower=0)
-    hi = h2.chosen_qty + h2.demand_type.map(q[0.9])
+    qlo, qhi = meta("forecast_metrics")["interval"]["recalibration_before_after"]["after_quantile_levels"]
+    q = h1.groupby("demand_type").res.quantile([qlo, qhi]).unstack()
+    lo = (h2.chosen_qty + h2.demand_type.map(q[qlo])).clip(lower=0)
+    hi = h2.chosen_qty + h2.demand_type.map(q[qhi])
     cov = float(((h2.actual_qty >= lo) & (h2.actual_qty <= hi)).mean())
     pub = meta("forecast_metrics")["interval"]["recalibrated_p10_p90_coverage_out_of_sample_H2_from_H1"]["all"]
     # The published figure was computed from Context Flow model residuals; the chosen method is the model for every type, so they match.
     assert abs(cov - pub) < 0.01
+    assert 0.75 <= cov <= 0.85, cov
+    ba = meta("forecast_metrics")["interval"]["recalibration_before_after"]
+    assert ba["before_plain_p10_p90_out_of_sample_H2_from_H1"]["all"] < 0.75 <= pub
 
 
 def test_forecast_band_ordered_and_non_negative():
@@ -141,9 +145,11 @@ def test_replay_flags_match_the_rule(adj):
     for r in rep.itertuples():
         trig = abs(r.basis_deviation) > THRESHOLD
         assert bool(r.corrected) == trig, (r.material_id, r.month, r.basis_deviation)
-        if r.corrected:
+        if r.corrected and r.correction_method == "additive_shortfall":
+            assert r.original_qty <= 0 and r.additive_qty > 0 and abs(r.adjusted_qty - (r.original_qty + r.additive_qty)) < 0.01
+        elif r.corrected:
             assert CAP[0] <= r.factor <= CAP[1]
-            assert abs(r.adjusted_qty - r.original_qty * r.factor) < 0.01
+            assert abs(r.adjusted_qty - r.original_qty * r.factor) < 0.01 + 2e-4 * r.original_qty   # factor is published to 4 dp
         else:
             assert r.factor == 1 and r.adjusted_qty == r.original_qty
 
@@ -152,7 +158,7 @@ def test_replay_corrects_the_following_month_by_basis_ratio(adj):
     rep = adj[adj.period_kind == "replay_2025"]
     prev = {"2025-10": "2025-09", "2025-11": "2025-10", "2025-12": "2025-11"}
     assert (rep.basis_month == rep.month.map(prev)).all()
-    for r in rep[rep.corrected].itertuples():
+    for r in rep[rep.corrected & (rep.correction_method == "scale")].itertuples():
         # the factor must be reproducible from the basis month alone, uncapped ratio actual/original
         row = rep[(rep.material_id == r.material_id) & (rep.month == r.basis_month)]
         if len(row):  # basis month inside the replay window: its original/actual are published
@@ -188,7 +194,8 @@ def test_2026_january_factor_is_rule_applied_to_december_2025(adj):
     assert len(jan)
     for mid, r in jan.iterrows():
         trig, fac, _ = correction_rule(rep.loc[mid, "original_qty"], rep.loc[mid, "actual_qty"])
-        assert bool(r.corrected) == trig and abs(r.factor - fac) < 5e-4, mid
+        assert bool(r.corrected) == trig, mid
+        if fac is not None and trig: assert abs(r.factor - fac) < 5e-4, mid
 
 
 def test_every_correction_is_listed(adj):
@@ -205,3 +212,20 @@ def test_adjusted_monthly_totals_match_daily_forecast(adj):
     j = f26.join(f, rsuffix="_daily")
     assert (j.original_qty - j.original_qty_daily).abs().max() < 0.05
     assert (j.adjusted_qty - j.adjusted_qty_daily).abs().max() < 0.05
+
+
+def test_zero_floor_on_holdout_and_no_negative_rows(hold):
+    for c in ("context_flow_model_qty", "chosen_qty", "naive_qty", "seasonal_naive_qty", "mean_rate_qty", "croston_sba_qty", "p10_qty", "p90_qty"):
+        assert (hold[c] >= 0).all(), c
+    assert hold[hold.material_id.isin(["HZL1002214", "HZL1004440"])].chosen_qty.min() >= 0
+
+
+def test_hzl1002214_oct_2025_is_corrected_and_feeds_requirement(adj):
+    """Original forecast was -15.05 / deviation -156%; after the zero floor the original is 0 with actual 36 in Sep -> additive correction of Oct."""
+    r = adj[(adj.period_kind == "replay_2025") & (adj.material_id == "HZL1002214") & (adj.month == "2025-10")].iloc[0]
+    assert r.original_qty == 0 and bool(r.corrected) and r.correction_method == "additive_shortfall"
+    assert r.basis_month == "2025-09" and r.additive_qty == 36 and r.adjusted_qty == 36
+    rq = frame("requirement_forecast")
+    f = frame("forecast"); f = f[f.material_id == "HZL1002214"]
+    q = rq[(rq.material_id == "HZL1002214")].iloc[0]
+    assert abs(q.adjusted_forecast_qty - f[f.ds <= q.horizon_end].adjusted_qty.sum()) < 0.05

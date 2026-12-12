@@ -33,12 +33,14 @@ def daily():
 
 
 def correction_rule(orig, actual):
-    """Documented rule: deviation = (orig-actual)/actual; > 20% (abs) -> next month x clip(actual/orig, 0.5, 2.0)."""
-    if not actual or orig is None or orig <= 0:
+    """Documented rule: deviation = (orig-actual)/actual; |dev| > 20% and actual > 0 -> correct the next month.
+    orig > 0: scale by clip(actual/orig, 0.5, 2.0). orig <= 0 (zero-floored): additive shortfall (factor None).
+    Returns (triggered, factor, deviation)."""
+    if not actual or actual <= 0 or orig is None:
         return False, 1.0, None
     dev = (orig - actual) / actual
     if abs(dev) > THRESHOLD:
-        return True, float(np.clip(actual / orig, *CAP)), dev
+        return True, (float(np.clip(actual / orig, *CAP)) if orig > 0 else None), dev
     return False, 1.0, dev
 
 

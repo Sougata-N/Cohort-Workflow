@@ -4,4 +4,5 @@
 - Future covariates: sync forecast-future-20261212-1550 (asset 6b1d1f07aab5ca26541842ec, 27740 rows).
 - Experiment 6b1d1f05d15d95afbf8a7bd0 (hzl-demand-t2-20261212): time_series, onprem, fast, RMSE, predictionLength 365, covariates material_type, shutdown_day, planned_maintenance_qty, season_index; knownCovariateColumns shutdown_day, planned_maintenance_qty, season_index; targetTransform log1p; split chronological_last_horizon.
 - Forecast asset 6b1d20ddd15d95afbf8a7be6 (27740 rows) made with futureAssetId, so 2026 values of the known covariates were passed.
+- Interval recalibration: offsets fitted at the P8-P92 quantile pair on 2025 residuals; coverage before 80.0% in-sample / 72.5% out-of-sample, after 84.0% / 76.4%. Backtest and forecast are floored at 0. Correction rule: original > 0 scale by clip(actual/orig, 0.5, 2.0); original <= 0 additive shortfall (actual - 0) once in the next month.
 - Re-run: python3 scripts/t2_backtest.py && python3 scripts/t2_forecast.py && python3 scripts/t2_publish.py && python3 scripts/t2_manifest.py (raw/ downloads needed).

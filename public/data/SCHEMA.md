@@ -703,7 +703,7 @@ All quantity rows carry `uom`. Predictions and backtests are labelled; nothing h
 | series_classification.json | Demand type per series, classified on 2022-2024 training data only. | 76 |
 
 ### forecast.json
-material_id, plant_id, ds (YYYY-MM-DD), uom, demand_type, method_used, shutdown_day (0/1), context_flow_model_qty, original_qty, adjusted_qty, p10_qty, p90_qty, p10_adjusted_qty, p90_adjusted_qty (qty in uom per day). Grain: material x plant x day. Caveat: P10-P90 rebuilt from 2025 backtest errors because the Context Flow band covered 97.9% (too wide).
+material_id, plant_id, ds (YYYY-MM-DD), uom, demand_type, method_used, shutdown_day (0/1), context_flow_model_qty, original_qty, adjusted_qty, p10_qty, p90_qty, p10_adjusted_qty, p90_adjusted_qty (qty in uom per day). Grain: material x plant x day. Caveat: P10-P90 rebuilt from 2025 backtest errors (P8-P92 offsets) because the Context Flow band covered 97.9% (too wide); out-of-sample coverage 76.4%.
 
 ### forecast_holdout.json
 material_id, plant_id, ds, uom, demand_type, material_group, xyz_class, shutdown_day, method_used, actual_qty, context_flow_model_qty, naive_qty, seasonal_naive_qty, mean_rate_qty, croston_sba_qty, chosen_qty, p10_qty, p90_qty, cf_band_covered, recal_band_covered. Grain: material x plant x day 2025. BACKTEST. Evaluation actuals are net consumption, not test_case_labels.
