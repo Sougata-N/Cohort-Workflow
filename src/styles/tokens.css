@@ -1,0 +1,89 @@
+/* Design tokens - the only place colours, sizes, spacing, radii, elevation and motion are defined.
+   Direction: "Stripe-dense calm" - neutral surfaces, one indigo accent, semantic colours only where they mean something. */
+:root {
+  --font-sans: Inter, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* type scale */
+  --text-xs: 12px;  --text-sm: 14px;  --text-md: 16px;
+  --text-lg: 20px;  --text-xl: 24px;  --text-2xl: 32px;
+  --leading-tight: 1.25; --leading-body: 1.5;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600;
+
+  /* spacing (4px base) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* control heights */
+  --control-sm: 32px; --control-md: 36px; --control-lg: 40px;
+
+  /* radii (two) */
+  --radius-sm: 6px; --radius-md: 10px;
+
+  /* layout */
+  --content-max: 1280px; --sidebar-w: 232px;
+
+  /* motion (one duration, one easing) */
+  --motion: 180ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* light palette */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: rgb(15 23 42 / 0.12);
+  --border-strong: rgb(15 23 42 / 0.22);
+  --text: #0f172a;
+  --text-muted: #51607a;
+  --accent: #3b4fd8;
+  --accent-hover: #2f40b8;
+  --accent-soft: rgb(59 79 216 / 0.10);
+  --on-accent: #ffffff;
+  --success: #0f7a4a; --success-soft: rgb(15 122 74 / 0.12);
+  --warning: #9a5b00; --warning-soft: rgb(217 119 6 / 0.14);
+  --danger: #c0262d;  --danger-soft: rgb(192 38 45 / 0.12);
+  --info: #0b6aa8;    --info-soft: rgb(11 106 168 / 0.12);
+  --shutdown-shade: rgb(217 119 6 / 0.16);
+  --simulated: #7c3aed; --simulated-soft: rgb(124 58 237 / 0.10);
+
+  /* chart palette (reads in both themes) */
+  --chart-1: #3b4fd8; --chart-2: #0e9f8e; --chart-3: #d9822b;
+  --chart-4: #b8408f; --chart-5: #5b8def; --chart-6: #7a8699;
+  --chart-grid: rgb(15 23 42 / 0.08);
+
+  /* elevation (three) */
+  --elev-1: 0 1px 2px rgb(15 23 42 / 0.06);
+  --elev-2: 0 4px 12px rgb(15 23 42 / 0.10);
+  --elev-3: 0 12px 32px rgb(15 23 42 / 0.18);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+[data-theme="dark"] {
+  --bg: #0b1020;
+  --surface: #121a2e;
+  --surface-2: #19223a;
+  --border: rgb(226 232 240 / 0.14);
+  --border-strong: rgb(226 232 240 / 0.26);
+  --text: #e6ebf5;
+  --text-muted: #9aa8c2;
+  --accent: #8b9bff;
+  --accent-hover: #a5b1ff;
+  --accent-soft: rgb(139 155 255 / 0.16);
+  --on-accent: #0b1020;
+  --success: #4cd08f; --success-soft: rgb(76 208 143 / 0.16);
+  --warning: #f0b252; --warning-soft: rgb(240 178 82 / 0.16);
+  --danger: #ff7b82;  --danger-soft: rgb(255 123 130 / 0.16);
+  --info: #6cc0f5;    --info-soft: rgb(108 192 245 / 0.16);
+  --shutdown-shade: rgb(240 178 82 / 0.18);
+  --simulated: #b794ff; --simulated-soft: rgb(183 148 255 / 0.16);
+  --chart-1: #8b9bff; --chart-2: #3fcdb9; --chart-3: #f0a35a;
+  --chart-4: #e27dbc; --chart-5: #78a6ff; --chart-6: #94a3b8;
+  --chart-grid: rgb(226 232 240 / 0.10);
+  /* depth from lighter surfaces, shadows only a hint */
+  --elev-1: 0 0 0 1px rgb(226 232 240 / 0.06);
+  --elev-2: 0 4px 12px rgb(0 0 0 / 0.35);
+  --elev-3: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}
