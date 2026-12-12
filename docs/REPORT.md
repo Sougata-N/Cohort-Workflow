@@ -31,3 +31,29 @@ Forecast (T2), insights/KPIs recomputation (T3), dashboard (T4). docs/OPERATIONS
 
 ## CI note
 Push of `.github/workflows/ci.yml` was refused by GitHub (token lacks `workflow` scope). The workflow is stored at docs/ci/ci.workflow.yml.txt; copy to .github/workflows/ to enable. Validation can be run locally: `python3 scripts/validate.py`.
+
+## T2 Forecast (branch feature/s-2-t2-forecast)
+
+**Experiment** hzl-demand-t2-20261212, id 6b1d1f05d15d95afbf8a7bd0: time_series, onprem, fast, RMSE, predictionLength 365, 76 moving series (mat|plant), 111,036 rows 2022-01-01..2025-12-31, targetTransform log1p, status succeeded. Leaderboard (RMSE): ETS 295.7 (best), Theta 299.9, SeasonalNaive 308.1, Naive 314.5, WeightedEnsemble 319.7, DirectTabular 365.7, RecursiveTabular 11,000,999 (diverged). Holdout = last 365 days (2025). Forecast asset 6b1d20ddd15d95afbf8a7be6 (27,740 rows, 2026-01-01..2026-12-31, 365 per series; sum reconciles to the published context_flow_model_qty).
+
+**Covariates** material_type, shutdown_day, planned_maintenance_qty, season_index were used; the last three were passed as knownCovariateColumns with their 2026 values (future asset 6b1d1f07aab5ca26541842ec). Trained on past shutdowns 2022-2025. Importance: shutdown_day 0.43, planned_maintenance_qty 0.16, season_index 0.04, material_type 0.
+
+**Classification (train 2022-2024 only)**: steady 70, variable 2, declining/stopped 4, intermittent 0 (two series with 58% zero days in training have stopped and sit under declining). Spikes kept. The model won on every type, so no baseline fallback was needed; the Croston/mean-rate rule for intermittent series is built in but never triggered.
+
+**Backtest 2025 (daily WAPE / bias / monthly WAPE)**
+
+| Type | Series | Model | Naive | Seasonal naive | Mean rate | Croston SBA |
+|---|---|---|---|---|---|---|
+| steady | 70 | 0.231 / -14.3% / 0.143 | 0.320 | 0.263 / -2.3% / 0.030 | 0.415 | 0.360 |
+| variable | 2 | 0.149 / -4.1% / 0.084 | 0.323 | 0.195 | 0.201 | 0.192 |
+| declining | 4 | 0.102 / +3.2% / 0.050 | 0.249 | 0.154 | 0.187 | 0.215 |
+
+Daily MAE (all): model 75.1, naive 104.8, seasonal naive 85.6. WAPE at 90/180/365 days: model 0.194/0.206/0.229, seasonal naive 0.278/0.254/0.261, naive 0.367/0.314/0.320. By XYZ (model daily): X 0.138, Y 0.224, Z 0.753 (seasonal naive wins Z at 0.655). By group and by material: forecast_metrics.json. Shutdown days (23): model 0.484 vs seasonal naive 1.356, naive 5.457; normal days 0.227. The model is biased low (-14% on steady); seasonal naive has a far better monthly WAPE (0.030) on steady series, noted rather than used, because daily WAPE is the judged metric for these types.
+
+**P10-P90**: the Context Flow band covered 97.9% (absurdly wide), so it was rebuilt from backtest residuals per demand type. In-sample coverage 80.5% (80% per type). Out of sample (H2 from H1) 72.5%, below 75-85%, so the band is not validated out of sample.
+
+**Oct-Dec 2025 correction (prior data only; month deviating >20% corrects the next month; factor capped 0.5-2.0*)**: 40 of 228 series-months corrected. WAPE 0.237 -> 0.181; bias -13.4% -> -11.6%; gain INR 694.7M. Corrected rows only: WAPE 0.803 -> 0.396. 2026: 15 series corrected for Jan 2026 from the Dec 2025 deviation. No 2026 actuals exist at the 2025-12-31 as-of date, so later months are uncorrected. Original and adjusted are both published.
+
+**Requirement (cumulative from 2026-01-01)**: net INR 3.32bn to 31 Mar, 12.84bn to 30 Jun, 34.95bn to 31 Dec (gross 11.04bn / 23.25bn / 48.33bn). Quantities by unit (EA/L/SET) in requirement_forecast.json, never summed across units. 21 non-moving codes (12 obsolete, 4 NM, 5 no-movement) carry demand 0 with a reason; none has a planned 2026 requirement.
+
+**Caveats**: SS z=1.65 (95%)* from PO-to-GR lead mean/spread and 2025 demand sd; PR date = projected stock below SS minus (lead mean + spread). 2026 total forecast 7.80M units vs 9.09M actual in 2025; the model is biased low, so treat as a prediction. Moving items = issued 2025-07-04..2025-12-31*. Maintenance is inside the forecast via planned_maintenance_qty and not added again. Simulated data. Re-run with scripts/t2_*.py (needs raw/ downloads).
