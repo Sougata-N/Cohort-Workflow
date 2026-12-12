@@ -1,0 +1,5 @@
+raw/
+.cache/
+data_archive/
+__pycache__/
+*.pyc
