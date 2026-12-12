@@ -1,0 +1,8 @@
+services:
+  data-build:
+    build: .
+    volumes:
+      - ./raw:/app/raw:ro
+      - ./public:/app/public
+      - ./data_archive:/app/data_archive
+    env_file: .env.example
