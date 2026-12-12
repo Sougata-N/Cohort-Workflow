@@ -57,3 +57,23 @@ Daily MAE (all): model 75.1, naive 104.8, seasonal naive 85.6. WAPE at 90/180/36
 **Requirement (cumulative from 2026-01-01)**: net INR 3.32bn to 31 Mar, 12.84bn to 30 Jun, 34.95bn to 31 Dec (gross 11.04bn / 23.25bn / 48.34bn). Quantities by unit (EA/L/SET) in requirement_forecast.json, never summed across units. 21 non-moving codes (12 obsolete, 4 NM, 5 no-movement) carry demand 0 with a reason; none has a planned 2026 requirement.
 
 **Caveats**: SS z=1.65 (95%)* from PO-to-GR lead mean/spread and 2025 demand sd; PR date = projected stock below SS minus (lead mean + spread). 2026 total forecast 7.80M units vs 9.09M actual in 2025; the model is biased low, so treat as a prediction. Moving items = issued 2025-07-04..2025-12-31*. Maintenance is inside the forecast via planned_maintenance_qty and not added again. Daily forecasts are floored at 0 (the log1p back-transform produced 689 small negative days; 18 requirement rows had negative gross before the fix). Simulated data. Re-run with scripts/t2_*.py (needs raw/ downloads).
+
+## T4 Dashboard (branch feature/s-4-t4-dashboard, based on feature/s-3-t3-insights)
+
+**Links.** PR: see the T4 PR on Sougata-N/Cohort-Workflow (head `feature/s-4-t4-dashboard`; T1 #1, T2 #2, T3 #3). Preview: `cd cw4 && npm run build && npx vite preview --host 0.0.0.0 --port $PORT` (served from the sandbox, port in the final chat message). Plan: `docs/DASHBOARD_PLAN.md`. Operations: `docs/OPERATIONS.md`. Design: `docs/DESIGN.md`, tokens `src/styles/tokens.css`.
+
+**GitHub Pages: NOT DEPLOYED.** Deploy branch `feature/s-4-t4-dashboard`. The connected token lacks the `workflow` scope, so GitHub refused the push of `.github/workflows/pages.yml`; no workflow run exists, Pages is not enabled and there is no live URL. The ready workflow is `docs/deploy/pages.yml.template`; enabling steps are in `docs/OPERATIONS.md`. Expected URL once enabled: https://sougata-n.github.io/Cohort-Workflow/ (unverified).
+
+**Build and checks.** `npm run build` passes (tsc, vite). `npm test`: unit tests for filters, inventory, rules, formats, CSV, fiscal calendar, workflow and data files, plus one render test per screen (17) and a URL-filter test. Browser sweep at 390 and 1440 wide, light and dark, all 17 screens: no console errors, no horizontal scroll. Figures checked against the data files: 92 stocked materials, INR 1,760.27 Cr stock, 11 understock or critical, 6 overstock (excess INR 268.74 Cr), net requirement to 31 Dec 2026 INR 3,495.27 Cr.
+
+**Forecast (from T2, shown on Forecast and Backtest).** Experiment 6b1d1f05d15d95afbf8a7bd0, time_series, fast, RMSE, onprem, 365 days; best ETS (RMSE 295.7) vs Theta 299.9, SeasonalNaive 308.1, Naive 314.5. Backtest 2025 daily WAPE: model 0.229 at 365 days vs seasonal naive 0.261 and naive 0.320; by type steady 0.231, variable 0.149, declining 0.102; no fallback needed. Band: native 97.9%, recalibrated 80.0% in sample, 72.5% out of sample (below 75-85%). Oct-Dec 2025 replay: 40 of 228 series-months corrected, WAPE 0.237 to 0.181. T2 QA defects F1-F3 are open and disclosed.
+
+**Requirements and inventory.** Net requirement INR 3.32bn to 31 Mar, 12.84bn to 30 Jun, 34.95bn to 31 Dec 2026 (gross 11.04bn / 23.25bn / 48.34bn).
+
+**KPIs (Oct-Dec 2025, source series, simulated).** Gross inventory INR 1,760.27 Cr vs target 1,294.99 Cr: off target. NMI INR 71.69 Cr vs 5.15 Cr and SMI INR 91.24 Cr vs 1.52 Cr: off target. Obsolete conversion INR 32.16 Cr vs 64.02 Cr target: on target. Demand accuracy 77.1% (backtest): off. Vital + insurance at or above SS 81.8%: off. ROP reviewed 100%: on. PR date coverage 71.1%: off. PRs FY25-26 H1 266 vs 246 target: off. NOM days: DOH rose 9.0 days, so the pay statement is Not eligible (INR 0).
+
+**POC and label scores: not available.** No T3 scoring, POC or label-score files exist in public/data/, and labels are outside the served folder. KPIs 6, 7, 10 and POC items are Not met (see plan). Nothing was estimated.
+
+**Reconciliation.** Dashboard totals equal manifest checks (stock value, band, status and group sums equal INR 17,602,718,966.29).
+
+**Limits.** PR workflow, mail, push and HZL environment are Simulated - not connected. Refresh 06:00 IST* is not scheduled. Not met items: Pages deploy, equipment criticality, MRP view, savings, now-vs-baseline, per-horizon backtests, KPI 1-4 dimensional filters.

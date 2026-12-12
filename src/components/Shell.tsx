@@ -60,11 +60,11 @@ export function Shell() {
       <div className="min-w-0">
         <header className="topbar bg-surface border-b border-line px-4 sm:px-6 py-3 grid gap-2 sticky top-0 z-20">
           <div className="flex items-center gap-3 justify-between">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <button className="btn btn-ghost lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={18} /></button>
               <span className="font-semibold truncate lg:hidden">HZL AI inventory control</span>
             </div>
-            <div className="flex items-center gap-2"><Simulated text="Simulated demo data" />
+            <div className="flex items-center gap-2 shrink-0"><span className="sm:hidden"><Simulated text="Simulated" /></span><span className="hidden sm:inline-flex"><Simulated text="Simulated demo data" /></span>
               <button className="btn btn-ghost" onClick={toggle} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}</button></div>
           </div>
           <AsOfStrip />

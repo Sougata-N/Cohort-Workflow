@@ -8,6 +8,7 @@ import { Page, Tile, Grid, Card, Badge, Tag, Skeleton, Note } from '../component
 import { FilterBar } from '../components/FilterBar'
 import { DataTable } from '../components/DataTable'
 import { Chart, axisStyle } from '../components/Chart'
+import { Opportunity } from '../components/Opportunity'
 
 const HORIZONS = [{ m: 3, d: 90 }, { m: 6, d: 180 }, { m: 12, d: 365 }]
 
@@ -36,6 +37,7 @@ export default function Idle() {
       <Grid cols={4}>
         {bands.map((b) => <Tile key={b.band} label={BAND_NAME[b.band]} value={inr(b.value)} full={b.value} sub={`${b.count} materials${total ? `, ${((b.value / total) * 100).toFixed(1)}% of value` : ''}`} tone={b.band === 'OBSOLETE' && b.count ? 'danger' : b.band === 'NM' && b.count ? 'warning' : undefined} />)}
       </Grid>
+      <Opportunity mats={scoped} />
       <Grid cols={2}>
         <Card title="Obsolete conversion by fiscal year" tags={<><Tag kind="Rule" /><Badge>Assumed*</Badge></>}>
           {ob.status === 'loading' ? <Skeleton /> : <>
