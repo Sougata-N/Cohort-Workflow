@@ -13,7 +13,8 @@ def test_manifest_scope(manifest):
 
 
 def test_every_listed_file_exists_with_matching_rows(manifest):
-    assert len(manifest["files"]) == 30
+    # 30 T1 files + 6 T2 forecast files
+    assert len(manifest["files"]) == 36
     for e in manifest["files"]:
         j = load(e["file"])
         if "rows" in j:
@@ -97,7 +98,8 @@ def test_data_label_and_disclaimer(manifest):
 def test_only_neon_and_context_flow_named_as_source(manifest):
     assert manifest["source"].startswith("Neon neondb.public via Context Flow")
     for e in manifest["files"]:
-        assert e["source"] == "Neon neondb.public via Context Flow"
+        # T2 files add the forecast experiment (Context Flow) and the scripts that post-process it; no other system is named
+        assert e["source"].startswith("Neon neondb.public via Context Flow")
 
 
 def test_refresh_metadata_honest(manifest):

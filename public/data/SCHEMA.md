@@ -688,3 +688,34 @@ Stock by storage location and material at the as-of date.
 - `test_case_labels` is simulated and scoring-only; it is kept in `scoring/`, outside the served folder.
 - Push, mail and HZL environment features are "Simulated - not connected".
 - Refresh 06:00 IST daily* is planned, not scheduled (see manifest.json).
+
+## T2 forecast files
+
+All quantity rows carry `uom`. Predictions and backtests are labelled; nothing here is a rule-based result. Source: Neon neondb.public via Context Flow (experiment 6b1d1f05d15d95afbf8a7bd0) plus scripts/t2_*.py.
+
+| File | Purpose | Rows |
+|---|---|---|
+| forecast.json | Daily 2026 net-consumption forecast per material and plant: original and adjusted, with recalibrated P10-P90 (prediction). | 27740 |
+| forecast_holdout.json | 2025 backtest (train 2022-2024): actual vs Context Flow model, naive, seasonal naive, mean rate, Croston/SBA and chosen method; band coverage flags. | 27740 |
+| forecast_adjustment.json | Monthly deviation correction: Oct-Dec 2025 replay (original/actual/deviation/adjusted/gain) and 2026 original vs adjusted with corrections listed. | 1140 |
+| requirement_forecast.json | Gross/net requirement per material and plant to 31 Mar, 30 Jun, 31 Dec 2026 with safety stock, lead time, PR date and INR (projection). | 291 |
+| forecast_metrics.json | Backtest metrics per demand type, group, XYZ, material, shutdown day and 90/180/365-day window vs baselines. | 545 |
+| series_classification.json | Demand type per series, classified on 2022-2024 training data only. | 76 |
+
+### forecast.json
+material_id, plant_id, ds (YYYY-MM-DD), uom, demand_type, method_used, shutdown_day (0/1), context_flow_model_qty, original_qty, adjusted_qty, p10_qty, p90_qty, p10_adjusted_qty, p90_adjusted_qty (qty in uom per day). Grain: material x plant x day. Caveat: P10-P90 rebuilt from 2025 backtest errors (P8-P92 offsets) because the Context Flow band covered 97.9% (too wide); out-of-sample coverage 76.4%.
+
+### forecast_holdout.json
+material_id, plant_id, ds, uom, demand_type, material_group, xyz_class, shutdown_day, method_used, actual_qty, context_flow_model_qty, naive_qty, seasonal_naive_qty, mean_rate_qty, croston_sba_qty, chosen_qty, p10_qty, p90_qty, cf_band_covered, recal_band_covered. Grain: material x plant x day 2025. BACKTEST. Evaluation actuals are net consumption, not test_case_labels.
+
+### forecast_adjustment.json
+period_kind (replay_2025|forecast_2026), material_id, plant_id, uom, month, basis_month, basis_deviation, corrected, factor, original_qty, actual_qty, deviation, adjusted_qty, gain_qty, gain_inr. Grain: material x month. Only Jan 2026 can be corrected (no 2026 actuals at the as-of date).
+
+### requirement_forecast.json
+material_id, plant_id, uom, horizon_end, material_type, idle_band_rule, demand_basis, demand_type, reason, original/adjusted_forecast_qty, project_qty, gross_requirement_qty, safety_stock_qty, stock_qty, open_po_due_qty, net_requirement_qty, unit_cost_inr, gross/net_requirement_inr, lead_mean_days, lead_std_days, lead_po_n, need_date, pr_date, pr_timing. Grain: material x plant x horizon (cumulative from 2026-01-01). Caveat: SS uses a 95% service level*; quantities in different units are never summed.
+
+### forecast_metrics.json
+level, key, method, daily_mae, daily_wape, bias, monthly_wape. Ratios. BACKTEST on 2025.
+
+### series_classification.json
+demand_type, zero_share, adi, cv2, monthly_cv, y1_over_y0, material_id, plant_id, method_used, classified_on. Grain: series.
